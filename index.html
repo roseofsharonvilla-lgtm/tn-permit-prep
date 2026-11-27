@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style>
+:root{--navy:#1e3a5f;--navy2:#2c5282;--teal:#0f9d8a;--amber:#f59e0b;--red:#dc2626;--green:#16a34a;--bg:#f2f5f9;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 18px 54px;position:relative}
+.top h1{margin:0;font-size:20px;letter-spacing:.3px}
+.top .sub{opacity:.8;font-size:13px;margin-top:4px}
+.top .road{position:absolute;left:0;right:0;bottom:22px;height:4px;background:repeating-linear-gradient(90deg,#fbbf24 0 26px,transparent 26px 46px);opacity:.85}
+.wrap{max-width:720px;margin:-38px auto 40px;padding:0 14px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(30,58,95,.08);margin-bottom:14px}
+.hidden{display:none!important}
+h2{margin:0 0 12px;font-size:18px}
+h3{margin:0 0 10px;font-size:15px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+input{width:100%;font-size:17px;padding:14px;border:2px solid var(--line);border-radius:12px;outline:none}
+input:focus{border-color:var(--teal)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px;background:var(--teal);color:#fff}
+.btn.alt{background:#eef2f7;color:var(--navy)}
+.btn.dark{background:var(--navy)}
+.btn:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(30,58,95,.08);cursor:pointer;border:2px solid transparent;transition:.15s}
+.tile:active{transform:scale(.98)}
+.tile .ic{font-size:26px}
+.tile .t{font-weight:800;margin-top:6px;font-size:15px}
+.tile .d{color:var(--muted);font-size:12.5px;margin-top:2px}
+.tile.main{grid-column:span 2;background:linear-gradient(135deg,var(--teal),#0b7f70);color:#fff}
+.tile.main .d{color:#d1fae5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.big{font-size:30px;font-weight:800;color:var(--navy);line-height:1.1}
+.lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.ready{display:flex;align-items:center;gap:16px}
+.ring{width:96px;height:96px;flex:0 0 96px}
+.status{font-size:22px;font-weight:800}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.p0{background:#e5e7eb;color:#374151}.p1{background:#fee2e2;color:#991b1b}.p2{background:#fef3c7;color:#92400e}.p3{background:#d1fae5;color:#065f46}
+.bar{margin:10px 0}
+.bar .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.bar .track{height:10px;background:#eef2f7;border-radius:99px;overflow:hidden}
+.bar .fill{height:100%;border-radius:99px}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:8px}
+.progress{height:6px;background:#eef2f7;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.progress div{height:100%;background:var(--teal);transition:.3s}
+.timer{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+.qtext{font-size:19px;font-weight:700;line-height:1.35;margin-bottom:16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#f8fafc;border:2px solid var(--line);border-radius:14px;padding:14px;font-size:16px;margin-bottom:10px;cursor:pointer;color:var(--ink)}
+.opt .k{flex:0 0 28px;height:28px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.opt.sel{border-color:var(--navy2);background:#eff6ff}
+.opt.sel .k{background:var(--navy2);color:#fff}
+.opt.right{border-color:var(--green);background:#f0fdf4}
+.opt.right .k{background:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:#fef2f2}
+.opt.wrong .k{background:var(--red);color:#fff}
+.explain{border-radius:14px;padding:14px;font-size:15px;line-height:1.45;margin-top:4px}
+.explain.ok{background:#f0fdf4;border-left:5px solid var(--green)}
+.explain.no{background:#fef2f2;border-left:5px solid var(--red)}
+.navrow{display:flex;gap:10px}
+.navrow .btn{flex:1}
+.score{text-align:center;padding:10px 0}
+.score .n{font-size:64px;font-weight:900;color:var(--navy);line-height:1}
+.score .of{font-size:20px;color:var(--muted)}
+.verdict{font-size:26px;font-weight:900;margin-top:8px}
+.miss{border-top:1px solid var(--line);padding:12px 0}
+.miss .q{font-weight:700;margin-bottom:6px}
+.miss .a{color:var(--green);font-weight:700;font-size:14px}
+.miss .y{color:var(--red);font-size:14px}
+.miss .e{color:var(--muted);font-size:14px;margin-top:4px}
+.topic{display:flex;justify-content:space-between;align-items:center;padding:14px;border:2px solid var(--line);border-radius:14px;margin-bottom:10px;cursor:pointer}
+.topic .nm{font-weight:800}
+.topic .ct{color:var(--muted);font-size:13px}
+.flip{perspective:1000px;height:320px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 16px rgba(30,58,95,.12)}
+.front{background:#fff}
+.back{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;transform:rotateY(180deg)}
+.face .tg{font-size:12px;text-transform:uppercase;letter-spacing:.6px;opacity:.7;margin-bottom:10px}
+.face .fq{font-size:19px;font-weight:700;line-height:1.35}
+.face .fa{font-size:21px;font-weight:800;margin-bottom:12px}
+.face .fe{font-size:15px;line-height:1.45;opacity:.9}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line)}
+.tbl{overflow-x:auto}
+.back-link{background:none;border:0;color:#fff;font-size:15px;font-weight:700;padding:0;margin-bottom:8px;cursor:pointer;opacity:.9}
+.loader{text-align:center;padding:40px;color:var(--muted)}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.4;text-align:center;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#eef2f7;color:var(--navy);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600;cursor:pointer;border:0}
+</style>
+</head>
+<body>
+<div class="top">
+  <button id="backBtn" class="back-link hidden" onclick="goHome()">‹ Home</button>
+  <h1 id="appTitle">TN Permit Prep</h1>
+  <div class="sub" id="appSub">Tennessee Class D knowledge test practice</div>
+  <div class="road"></div>
+</div>
+
+<div class="wrap">
+  <div id="loading" class="card loader">Loading…</div>
+
+  <section id="vLogin" class="hidden">
+    <div class="card">
+      <h2>Who's practicing today?</h2>
+      <input id="nameIn" list="driverList" placeholder="Type your first and last name" autocomplete="off">
+      <datalist id="driverList"></datalist>
+      <button class="btn" onclick="login()">Let's go</button>
+      <div id="loginErr" class="err"></div>
+    </div>
+    <div class="card">
+      <h3>The real test</h3>
+      <div class="stats">
+        <div><div class="big" id="lq">30</div><div class="lbl">questions</div></div>
+        <div><div class="big" id="lp">24</div><div class="lbl">correct to pass</div></div>
+        <div><div class="big" id="lt">60</div><div class="lbl">minutes</div></div>
+      </div>
+    </div>
+    <button class="btn alt" onclick="show('vCoachLogin')">Coach view</button>
+  </section>
+
+  <section id="vHome" class="hidden">
+    <div class="card">
+      <div class="ready">
+        <svg class="ring" viewBox="0 0 100 100" id="ring"></svg>
+        <div>
+          <div class="lbl" style="margin:0 0 2px">Hi <span id="hName"></span> 👋</div>
+          <div class="status" id="hStatus"></div>
+          <div class="lbl" id="hStatusNote" style="font-size:13px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div><div class="big" id="hBest">0</div><div class="lbl">best mock score</div></div>
+        <div><div class="big" id="hMocks">0</div><div class="lbl">mock exams</div></div>
+        <div><div class="big" id="hMastered">0</div><div class="lbl">questions mastered</div></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="tile main" onclick="startMock()"><div class="ic">📝</div><div class="t">Take a Mock Exam</div><div class="d" id="mockDesc">30 questions · 60 minutes · just like the real test</div></div>
+      <div class="tile" onclick="openTopics()"><div class="ic">📚</div><div class="t">Study a Topic</div><div class="d">Learn with instant feedback</div></div>
+      <div class="tile" onclick="startReview()"><div class="ic">🎯</div><div class="t">Review Missed</div><div class="d" id="missDesc">0 to fix</div></div>
+      <div class="tile" onclick="openFlash()"><div class="ic">🃏</div><div class="t">Flashcards</div><div class="d">Tap to flip</div></div>
+      <div class="tile" onclick="quickTen()"><div class="ic">⚡</div><div class="t">Quick 10</div><div class="d">Short practice round</div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Mock exam scores</h3>
+      <div id="chart"></div>
+    </div>
+    <div class="card">
+      <h3>Accuracy by topic</h3>
+      <div id="topicBars"></div>
+    </div>
+    <button class="btn alt" onclick="logout()">Switch driver</button>
+    <div class="note">These are practice questions. Study the official Tennessee Comprehensive Driver License Manual too, since the real test draws from it.</div>
+  </section>
+
+  <section id="vTopics" class="hidden">
+    <div class="card">
+      <h2>Pick a topic</h2>
+      <div id="topicList"></div>
+    </div>
+  </section>
+
+  <section id="vQuiz" class="hidden">
+    <div class="card">
+      <div class="qhead"><span id="qCount"></span><span id="qTimer" class="timer"></span></div>
+      <div class="progress"><div id="qBar"></div></div>
+      <div class="lbl" id="qTopic" style="margin:0 0 6px;text-transform:uppercase;letter-spacing:.6px"></div>
+      <div class="qtext" id="qText"></div>
+      <div id="qOpts"></div>
+      <div id="qExplain"></div>
+      <div class="navrow">
+        <button class="btn alt" id="qPrev" onclick="prevQ()">Back</button>
+        <button class="btn" id="qNext" onclick="nextQ()">Next</button>
+      </div>
+    </div>
+    <button class="btn alt" onclick="quitQuiz()">Quit</button>
+  </section>
+
+  <section id="vResult" class="hidden">
+    <div class="card score">
+      <div class="lbl" id="rMode"></div>
+      <div><span class="n" id="rScore"></span><span class="of" id="rOf"></span></div>
+      <div class="verdict" id="rVerdict"></div>
+      <div class="lbl" id="rNote" style="font-size:14px"></div>
+    </div>
+    <div class="card" id="rMissCard">
+      <h3>Learn from these</h3>
+      <div id="rMiss"></div>
+    </div>
+    <button class="btn" onclick="goHome()">Back to home</button>
+  </section>
+
+  <section id="vFlash" class="hidden">
+    <div class="card">
+      <div class="chips" id="flashTopics"></div>
+    </div>
+    <div class="flip" id="flipCard" onclick="this.classList.toggle('on')">
+      <div class="inner">
+        <div class="face front"><div class="tg" id="fTag"></div><div class="fq" id="fQ"></div></div>
+        <div class="face back"><div class="tg">Answer</div><div class="fa" id="fA"></div><div class="fe" id="fE"></div></div>
+      </div>
+    </div>
+    <div class="hint" id="fCount"></div>
+    <div class="navrow">
+      <button class="btn alt" onclick="flashMove(-1)">‹ Prev</button>
+      <button class="btn" onclick="flashMove(1)">Next ›</button>
+    </div>
+  </section>
+
+  <section id="vCoachLogin" class="hidden">
+    <div class="card">
+      <h2>Coach view</h2>
+      <input id="pinIn" type="password" inputmode="numeric" placeholder="Coach PIN">
+      <button class="btn dark" onclick="coachLogin()">Open</button>
+      <div id="pinErr" class="err"></div>
+    </div>
+    <button class="btn alt" onclick="show(APP.driver ? 'vHome' : 'vLogin')">Cancel</button>
+  </section>
+
+  <section id="vCoach" class="hidden">
+    <div class="card">
+      <div class="stats">
+        <div><div class="big" id="cTotal">0</div><div class="lbl">drivers</div></div>
+        <div><div class="big" id="cReady" style="color:var(--green)">0</div><div class="lbl">ready to test</div></div>
+        <div><div class="big" id="cAlmost" style="color:var(--amber)">0</div><div class="lbl">almost there</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Drivers</h3>
+      <div class="tbl"><table><thead><tr><th>Driver</th><th>Status</th><th>Best</th><th>Last 3</th><th>Mocks</th><th>To fix</th></tr></thead><tbody id="cRows"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h3>Group accuracy by topic</h3>
+      <div id="cTopics"></div>
+    </div>
+    <button class="btn alt" onclick="coachRefresh()">Refresh</button>
+    <button class="btn alt" onclick="show(APP.driver ? 'vHome' : 'vLogin')">Close coach view</button>
+  </section>
+</div>
+
+<script>
+let APP = { settings: {}, questions: [], drivers: [], driver: null, stats: null, pin: "" };
+let QUIZ = null;
+let FLASH = { list: [], i: 0, topic: "All" };
+const TOPIC_ORDER = ["Signs & Signals", "Rules of the Road", "Teen Driver Laws", "Alcohol & Drugs", "Sharing the Road", "Safe Driving"];
+const VIEWS = ["loading", "vLogin", "vHome", "vTopics", "vQuiz", "vResult", "vFlash", "vCoachLogin", "vCoach"];
+
+const API_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+
+function call(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  if (window.google && google.script && google.script.run) {
+    return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null, args));
+  }
+  return fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: fn, args: args }) })
+    .then(r => r.json())
+    .then(j => { if (!j.ok) throw new Error(j.error || "Something went wrong."); return j.data; });
+}
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function $(id) { return document.getElementById(id); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function store(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function recall(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+function show(v) {
+  VIEWS.forEach(x => $(x).classList.toggle("hidden", x !== v));
+  $("backBtn").classList.toggle("hidden", !APP.driver || ["vHome", "vLogin", "loading", "vQuiz"].indexOf(v) >= 0);
+  window.scrollTo(0, 0);
+}
+
+function topics() {
+  const set = {};
+  APP.questions.forEach(q => set[q.topic] = true);
+  const list = Object.keys(set);
+  return list.sort((a, b) => { const x = TOPIC_ORDER.indexOf(a), y = TOPIC_ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+}
+
+call("getBootstrap").then(d => {
+  APP.settings = d.settings; APP.questions = d.questions; APP.drivers = d.drivers;
+  $("appTitle").textContent = d.settings.programName;
+  document.title = d.settings.programName;
+  $("lq").textContent = d.settings.examQuestions;
+  $("lp").textContent = d.settings.passMark;
+  $("lt").textContent = d.settings.timeLimit;
+  $("mockDesc").textContent = d.settings.examQuestions + " questions · " + d.settings.timeLimit + " minutes · just like the real test";
+  $("driverList").innerHTML = d.drivers.map(n => '<option value="' + esc(n) + '">').join("");
+  const saved = recall("permitDriver");
+  if (saved) { $("nameIn").value = saved; login(); } else show("vLogin");
+}).catch(e => { $("loading").textContent = "Could not load: " + e.message; });
+
+function login() {
+  const n = $("nameIn").value.trim();
+  if (!n) { $("loginErr").textContent = "Please type your name."; return; }
+  $("loginErr").textContent = "";
+  show("loading");
+  call("joinDriver", n).then(s => {
+    APP.driver = s.name; APP.stats = s; store("permitDriver", s.name); renderHome(); show("vHome");
+  }).catch(e => { show("vLogin"); $("loginErr").textContent = e.message; });
+}
+function logout() { APP.driver = null; APP.stats = null; store("permitDriver", null); $("nameIn").value = ""; show("vLogin"); }
+function goHome() { stopTimer(); if (!APP.driver) { show("vLogin"); return; } renderHome(); show("vHome"); }
+
+function ringSvg(level) {
+  const pct = [0.04, 0.35, 0.7, 1][level];
+  const col = ["#9ca3af", "#dc2626", "#f59e0b", "#16a34a"][level];
+  const r = 42, c = 2 * Math.PI * r;
+  const icon = ["🚗", "📘", "🔥", "🏁"][level];
+  return '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="#eef2f7" stroke-width="10"/>' +
+    '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (c * pct) + ' ' + c + '" transform="rotate(-90 50 50)"/>' +
+    '<text x="50" y="60" text-anchor="middle" font-size="30">' + icon + '</text>';
+}
+
+function renderHome() {
+  const s = APP.stats, st = APP.settings;
+  const lv = s.readiness.level;
+  $("hName").textContent = s.name.split(" ")[0];
+  $("hStatus").innerHTML = '<span class="pill p' + lv + '" style="font-size:20px;padding:6px 14px">' + esc(s.readiness.status) + '</span>';
+  const notes = [
+    "Take your first mock exam to see where you stand.",
+    "Your last mock was under " + st.passMark + ". Study your weak topics, then try again.",
+    "You passed your last mock. Pass 3 in a row averaging " + st.readyAvg + "% to be test-ready.",
+    "3 passing mocks in a row averaging " + s.readiness.avg + "%. Go get that permit!"
+  ];
+  $("hStatusNote").textContent = notes[lv];
+  $("ring").innerHTML = ringSvg(lv);
+  $("hBest").textContent = s.mockCount ? s.best + "/" + st.examQuestions : "—";
+  $("hMocks").textContent = s.mockCount;
+  $("hMastered").textContent = s.mastered + "/" + APP.questions.length;
+  $("missDesc").textContent = s.missed.length ? s.missed.length + " to fix" : "Nothing to fix yet";
+  renderChart(s.history);
+  renderBars($("topicBars"), s.topics);
+}
+
+function renderChart(h) {
+  if (!h.length) { $("chart").innerHTML = '<div class="lbl" style="text-align:center;padding:18px 0">Your scores will show up here after your first mock exam.</div>'; return; }
+  const W = 340, H = 170, L = 34, R = 10, T = 14, B = 28;
+  const passPct = Math.round(APP.settings.passMark / APP.settings.examQuestions * 100);
+  const x = i => h.length === 1 ? (L + (W - L - R) / 2) : L + i * (W - L - R) / (h.length - 1);
+  const y = p => T + (100 - p) * (H - T - B) / 100;
+  let g = "";
+  [0, 50, 100].forEach(p => { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="#eef2f7"/><text x="' + (L - 6) + '" y="' + (y(p) + 4) + '" font-size="10" text-anchor="end" fill="#6b7280">' + p + '%</text>'; });
+  g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(passPct) + '" y2="' + y(passPct) + '" stroke="#16a34a" stroke-dasharray="5 4" stroke-width="1.5"/><text x="' + (W - R) + '" y="' + (y(passPct) - 5) + '" font-size="10" text-anchor="end" fill="#16a34a" font-weight="700">PASS ' + passPct + '%</text>';
+  const pts = h.map((m, i) => x(i) + "," + y(m.percent)).join(" ");
+  if (h.length > 1) g += '<polyline points="' + pts + '" fill="none" stroke="#2c5282" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  h.forEach((m, i) => {
+    g += '<circle cx="' + x(i) + '" cy="' + y(m.percent) + '" r="5" fill="' + (m.passed ? "#16a34a" : "#dc2626") + '" stroke="#fff" stroke-width="2"/>';
+    g += '<text x="' + x(i) + '" y="' + (H - 10) + '" font-size="10" text-anchor="middle" fill="#6b7280">' + esc(m.date) + '</text>';
+  });
+  $("chart").innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%">' + g + '</svg>';
+}
+
+function renderBars(el, data) {
+  el.innerHTML = topics().map(t => {
+    const d = data[t];
+    const pct = d && d.seen ? Math.round(d.correct / d.seen * 100) : null;
+    const col = pct == null ? "#cbd5e1" : pct >= 85 ? "#16a34a" : pct >= 70 ? "#f59e0b" : "#dc2626";
+    return '<div class="bar"><div class="row"><span>' + esc(t) + '</span><b>' + (pct == null ? "—" : pct + "%") + '</b></div><div class="track"><div class="fill" style="width:' + (pct || 0) + '%;background:' + col + '"></div></div></div>';
+  }).join("");
+}
+
+function openTopics() {
+  const s = APP.stats;
+  $("topicList").innerHTML = topics().map(t => {
+    const n = APP.questions.filter(q => q.topic === t).length;
+    const d = s.topics[t];
+    const pct = d && d.seen ? Math.round(d.correct / d.seen * 100) + "%" : "New";
+    return '<div class="topic" data-t="' + esc(t) + '"><div><div class="nm">' + esc(t) + '</div><div class="ct">' + n + ' questions</div></div><span class="pill ' + (pct === "New" ? "p0" : parseInt(pct) >= 85 ? "p3" : parseInt(pct) >= 70 ? "p2" : "p1") + '">' + pct + '</span></div>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#topicList .topic"), el => el.onclick = () => startStudy(el.getAttribute("data-t")));
+  show("vTopics");
+}
+
+function buildQuiz(mode, topic, list) {
+  QUIZ = {
+    mode: mode, topic: topic, i: 0, start: Date.now(), timer: null,
+    items: list.map(q => {
+      const opts = shuffle(q.options.map((o, idx) => ({ text: o, correct: idx === q.answer })));
+      return { q: q, opts: opts, pick: null, locked: false };
+    })
+  };
+  if (mode === "Mock Exam") startTimer(APP.settings.timeLimit * 60);
+  else $("qTimer").textContent = mode;
+  renderQ();
+  show("vQuiz");
+}
+function startMock() { buildQuiz("Mock Exam", "All", shuffle(APP.questions).slice(0, APP.settings.examQuestions)); }
+function startStudy(t) { buildQuiz("Study", t, shuffle(APP.questions.filter(q => q.topic === t))); }
+function quickTen() { buildQuiz("Quick 10", "All", shuffle(APP.questions).slice(0, 10)); }
+function startReview() {
+  const ids = APP.stats.missed;
+  const list = APP.questions.filter(q => ids.indexOf(q.id) >= 0);
+  if (!list.length) { alertBox("Nothing to review yet. Questions you miss will land here so you can fix them."); return; }
+  buildQuiz("Review Missed", "Missed", shuffle(list));
+}
+function alertBox(msg) {
+  $("rMode").textContent = "Review Missed";
+  $("rScore").textContent = "🎉"; $("rOf").textContent = "";
+  $("rVerdict").textContent = "All clear"; $("rVerdict").style.color = "var(--green)";
+  $("rNote").textContent = msg; $("rMissCard").classList.add("hidden");
+  show("vResult");
+}
+
+function startTimer(sec) {
+  stopTimer();
+  QUIZ.end = Date.now() + sec * 1000;
+  const tick = () => {
+    const left = Math.max(0, Math.round((QUIZ.end - Date.now()) / 1000));
+    const m = Math.floor(left / 60), s = left % 60;
+    $("qTimer").textContent = "⏱ " + m + ":" + (s < 10 ? "0" : "") + s;
+    $("qTimer").classList.toggle("low", left < 300);
+    if (left <= 0) { stopTimer(); finishQuiz(); }
+  };
+  tick();
+  QUIZ.timer = setInterval(tick, 1000);
+}
+function stopTimer() { if (QUIZ && QUIZ.timer) { clearInterval(QUIZ.timer); QUIZ.timer = null; } $("qTimer").classList.remove("low"); }
+
+function renderQ() {
+  const it = QUIZ.items[QUIZ.i], n = QUIZ.items.length, exam = QUIZ.mode === "Mock Exam";
+  $("qCount").textContent = "Question " + (QUIZ.i + 1) + " of " + n;
+  $("qBar").style.width = ((QUIZ.i + 1) / n * 100) + "%";
+  $("qTopic").textContent = it.q.topic;
+  $("qText").textContent = it.q.q;
+  $("qOpts").innerHTML = it.opts.map((o, idx) => {
+    let cls = "opt";
+    if (it.locked) { if (o.correct) cls += " right"; else if (it.pick === idx) cls += " wrong"; }
+    else if (it.pick === idx) cls += " sel";
+    return '<button class="' + cls + '" data-i="' + idx + '"><span class="k">' + "ABCD"[idx] + '</span><span>' + esc(o.text) + '</span></button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#qOpts .opt"), b => b.onclick = () => pick(Number(b.getAttribute("data-i"))));
+  if (it.locked) {
+    const ok = it.opts[it.pick].correct;
+    $("qExplain").innerHTML = '<div class="explain ' + (ok ? "ok" : "no") + '"><b>' + (ok ? "Correct! " : "Not quite. ") + '</b>' + esc(it.q.explain) + '</div>';
+  } else $("qExplain").innerHTML = "";
+  $("qPrev").classList.toggle("hidden", !exam || QUIZ.i === 0);
+  const last = QUIZ.i === n - 1;
+  $("qNext").textContent = last ? (exam ? "Finish exam" : "See results") : "Next";
+  $("qNext").disabled = it.pick === null;
+}
+function pick(idx) {
+  const it = QUIZ.items[QUIZ.i];
+  if (it.locked) return;
+  it.pick = idx;
+  if (QUIZ.mode !== "Mock Exam") it.locked = true;
+  renderQ();
+}
+function nextQ() {
+  if (QUIZ.i < QUIZ.items.length - 1) { QUIZ.i++; renderQ(); window.scrollTo(0, 0); }
+  else finishQuiz();
+}
+function prevQ() { if (QUIZ.i > 0) { QUIZ.i--; renderQ(); } }
+function quitQuiz() { if (confirmQuit()) goHome(); }
+function confirmQuit() { return QUIZ.items.every(x => x.pick === null) || window.confirm("Quit this round? Your answers won't be saved."); }
+
+function finishQuiz() {
+  stopTimer();
+  const exam = QUIZ.mode === "Mock Exam";
+  const answers = QUIZ.items.map(it => ({ id: it.q.id, correct: it.pick !== null && it.opts[it.pick].correct }));
+  const score = answers.filter(a => a.correct).length, total = answers.length;
+  const passed = exam ? score >= APP.settings.passMark : score / total >= 0.8;
+  $("rMode").textContent = QUIZ.mode + (QUIZ.topic !== "All" ? " · " + QUIZ.topic : "");
+  $("rScore").textContent = score; $("rOf").textContent = " / " + total;
+  $("rVerdict").textContent = exam ? (passed ? "PASS ✅" : "NOT YET") : (passed ? "Great job!" : "Keep going");
+  $("rVerdict").style.color = passed ? "var(--green)" : "var(--red)";
+  $("rNote").textContent = exam ? (passed ? "You'd pass the real test with this score." : "You need " + APP.settings.passMark + " to pass. You were " + (APP.settings.passMark - score) + " away.") : Math.round(score / total * 100) + "% correct";
+  const missed = QUIZ.items.filter(it => !(it.pick !== null && it.opts[it.pick].correct));
+  $("rMissCard").classList.toggle("hidden", !missed.length);
+  $("rMiss").innerHTML = missed.map(it => {
+    const right = it.opts.find(o => o.correct).text;
+    const yours = it.pick === null ? "No answer" : it.opts[it.pick].text;
+    return '<div class="miss"><div class="q">' + esc(it.q.q) + '</div><div class="y">Your answer: ' + esc(yours) + '</div><div class="a">Correct: ' + esc(right) + '</div><div class="e">' + esc(it.q.explain) + '</div></div>';
+  }).join("");
+  show("vResult");
+  call("submitAttempt", { name: APP.driver, mode: QUIZ.mode, topic: QUIZ.topic, answers: answers, seconds: Math.round((Date.now() - QUIZ.start) / 1000) })
+    .then(s => { APP.stats = s; })
+    .catch(e => { $("rNote").textContent += " (Couldn't save: " + e.message + ")"; });
+}
+
+function openFlash() {
+  const ts = ["All"].concat(topics());
+  $("flashTopics").innerHTML = ts.map(t => '<button class="chip" data-t="' + esc(t) + '">' + esc(t) + '</button>').join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#flashTopics .chip"), c => c.onclick = () => setFlash(c.getAttribute("data-t")));
+  setFlash(FLASH.topic);
+  show("vFlash");
+}
+function setFlash(t) {
+  FLASH.topic = t;
+  FLASH.list = shuffle(t === "All" ? APP.questions : APP.questions.filter(q => q.topic === t));
+  FLASH.i = 0;
+  Array.prototype.forEach.call(document.querySelectorAll("#flashTopics .chip"), c => {
+    const on = c.getAttribute("data-t") === t;
+    c.style.background = on ? "var(--navy)" : "#eef2f7"; c.style.color = on ? "#fff" : "var(--navy)";
+  });
+  renderFlash();
+}
+function renderFlash() {
+  const q = FLASH.list[FLASH.i];
+  $("flipCard").classList.remove("on");
+  setTimeout(() => {
+    $("fTag").textContent = q.topic; $("fQ").textContent = q.q;
+    $("fA").textContent = q.options[q.answer]; $("fE").textContent = q.explain;
+  }, 150);
+  $("fCount").textContent = "Card " + (FLASH.i + 1) + " of " + FLASH.list.length + " · tap the card to flip";
+}
+function flashMove(d) { FLASH.i = (FLASH.i + d + FLASH.list.length) % FLASH.list.length; renderFlash(); }
+
+function coachLogin() {
+  const pin = $("pinIn").value;
+  $("pinErr").textContent = "";
+  call("getCoachData", pin).then(d => { APP.pin = pin; renderCoach(d); show("vCoach"); })
+    .catch(e => { $("pinErr").textContent = e.message; });
+}
+function coachRefresh() { call("getCoachData", APP.pin).then(renderCoach); }
+function renderCoach(d) {
+  $("cTotal").textContent = d.drivers.length;
+  $("cReady").textContent = d.drivers.filter(x => x.level === 3).length;
+  $("cAlmost").textContent = d.drivers.filter(x => x.level === 2).length;
+  $("cRows").innerHTML = d.drivers.length ? d.drivers.map(x =>
+    '<tr><td><b>' + esc(x.name) + '</b><div class="lbl" style="margin:2px 0 0">' + esc(x.lastActive) + '</div></td><td><span class="pill p' + x.level + '">' + esc(x.status) + '</span></td><td>' + (x.mocks ? x.best + "/" + d.examQuestions : "—") + '</td><td>' + (x.mocks ? x.avg + "%" : "—") + '</td><td>' + x.mocks + '</td><td>' + x.missed + '</td></tr>'
+  ).join("") : '<tr><td colspan="6" class="lbl">No drivers yet.</td></tr>';
+  renderBars($("cTopics"), d.topics);
+}
+
+$("nameIn").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+$("pinIn").addEventListener("keydown", e => { if (e.key === "Enter") coachLogin(); });
+</script>
+</body>
+</html>
